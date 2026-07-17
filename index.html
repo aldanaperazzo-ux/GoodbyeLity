@@ -1,0 +1,1087 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Heart, 
+  Gift, 
+  MessageSquare, 
+  Award, 
+  Calendar, 
+  Sparkles, 
+  Plus, 
+  Trash2, 
+  Smile, 
+  Send, 
+  PartyPopper, 
+  Users, 
+  Check, 
+  Share2, 
+  Settings, 
+  Clock, 
+  Coffee, 
+  ThumbsUp,
+  RotateCcw,
+  Camera,
+  HeartHandshake,
+  Printer,
+  X
+} from 'lucide-react';
+
+// =========================================================================
+// 🛠️ EASY CUSTOMIZATION ZONE (ENGLISH) 🛠️
+// Change the text inside the quotation marks "" below to customize your app!
+// =========================================================================
+
+const DEFAULT_HONOREE = {
+  name: "Lity Johnson",                              // Your colleague's name
+  role: "Cohort Coordinator AKA AMER HEROiNE",                      // Their current job title
+  teamName: "Certification Journey",             // Your team's name
+  emoji: "✨",                                       // Mascot / Favorite emoji (e.g., "💻", "🎨", "☕")
+  avatarBg: "bg-gradient-to-tr from-pink-400 to-rose-500", // Avatar gradient
+  funFact: "The masterfile queen" // A funny or nice fact about them
+};
+
+// Default sticky notes that will appear on the wall. Add as many as you like!
+const DEFAULT_MESSAGES = [
+  { 
+    id: 1, 
+    sender: "Carlos (Tech Lead)", 
+    text: "Sofi! It has been an absolute honor working with you. Thanks for saving our interfaces and your infinite patience during every refactoring. You are going to rock your new challenge! 🚀", 
+    color: "bg-amber-100 border-amber-300 text-amber-900", 
+    date: "1 hour ago" 
+  },
+  { 
+    id: 2, 
+    sender: "Ana (Marketing)", 
+    text: "Wishing you the absolute best, Sofi! Thank you for always greeting us with a smile, your incredibly helpful design advice, and being the best lunch buddy. We will miss you so much! ❤️", 
+    color: "bg-rose-100 border-rose-300 text-rose-900", 
+    date: "3 hours ago" 
+  },
+  { 
+    id: 3, 
+    sender: "Luis (Product Owner)", 
+    text: "Thank you for transforming complex ideas into beautiful and functional screens. Your new team is extremely lucky to have you. Don't forget to visit us!", 
+    color: "bg-emerald-100 border-emerald-300 text-emerald-900", 
+    date: "1 day ago" 
+  },
+  { 
+    id: 4, 
+    sender: "Mateo (QA)", 
+    text: "Sofi! Who is going to defend the pixels now? I wish you the very best. Thank you for always being willing to collaborate and teach. Big hug!", 
+    color: "bg-sky-100 border-sky-300 text-sky-900", 
+    date: "2 days ago" 
+  }
+];
+
+// Default milestones for the timeline. 
+// Icon options: "coffee", "award", "party", "camera"
+const DEFAULT_TIMELINE = [
+  { 
+    id: 1, 
+    date: "January 2024", 
+    title: "Her First Day on the Team", 
+    description: "Arrived with a super cool sticker-filled flask and completely redesigned our landing page in just her first week.", 
+    icon: "coffee" 
+  },
+  { 
+    id: 2, 
+    date: "July 2024", 
+    title: "The Big App Launch", 
+    description: "We survived 3 weeks of pure caffeine and late nights, but her gorgeous design won the annual corporate excellence award.", 
+    icon: "award" 
+  },
+  { 
+    id: 3, 
+    date: "December 2024", 
+    title: "End of Year Party", 
+    description: "Crowned the best dancer of the team and organized our funniest secret Santa gift exchange ever.", 
+    icon: "party" 
+  },
+  { 
+    id: 4, 
+    date: "April 2025", 
+    title: "The Legendary Design Bug", 
+    description: "When we realized the main checkout button was slightly off-center in production and laughed about it for hours.", 
+    icon: "camera" 
+  }
+];
+
+// Trivia Questions. 
+// Set 'correctAnswer' to the 0-indexed position of the correct choice (0, 1, 2, or 3).
+const DEFAULT_QUESTIONS = [
+  {
+    id: 1,
+    question: "What is her absolute go-to drink to kickstart the day?",
+    options: ["Super strong black coffee", "Iced matcha latte", "Hazelnut coffee with almond milk", "Sparkling water with lemon"],
+    correctAnswer: 2, // Points to "Hazelnut coffee with almond milk"
+    explanation: "Correct! Nobody can talk to her before she gets her morning dose of hazelnut coffee."
+  },
+  {
+    id: 2,
+    question: "What is her most repeated phrase during team meetings?",
+    options: ["'Can you see my screen?'", "'Let's do a benchmark first'", "'Wait, let me double-check Figma...'", "'That will be ready in five minutes!'"],
+    correctAnswer: 2, // Points to "'Wait, let me double-check Figma...'"
+    explanation: "Figma is her absolute temple, and we all know it!"
+  },
+  {
+    id: 3,
+    question: "If she had a superpower at work, what would it be?",
+    options: ["Reading programmers' minds", "Aligning pixels just by looking at them", "Ending boring meetings 15 minutes early", "Surviving on 3 hours of sleep"],
+    correctAnswer: 1, // Points to "Aligning pixels just by looking at them"
+    explanation: "Her sharp eyes can detect a single pixel off-alignment from miles away."
+  }
+];
+
+const DEFAULT_DIPLOMA_TITLE = "CERTIFICATE OF OUTSTANDING COMPANIONSHIP";
+const DEFAULT_DIPLOMA_REASON = "For being the creative soul of our team, rescuing us from infinite design blocks, brightening our mornings with radiant positive energy, and reminding us daily that pixels definitely matter.";
+
+// =========================================================================
+// 🛠️ END OF EASY CUSTOMIZATION ZONE
+// =========================================================================
+
+export default function App() {
+  // Try loading customized data from local storage first, fallback to configured defaults
+  const [honoree, setHonoree] = useState(() => {
+    const saved = localStorage.getItem('farewell_honoree');
+    return saved ? JSON.parse(saved) : DEFAULT_HONOREE;
+  });
+
+  const [messages, setMessages] = useState(() => {
+    const saved = localStorage.getItem('farewell_messages');
+    return saved ? JSON.parse(saved) : DEFAULT_MESSAGES;
+  });
+
+  const [timeline, setTimeline] = useState(() => {
+    const saved = localStorage.getItem('farewell_timeline');
+    return saved ? JSON.parse(saved) : DEFAULT_TIMELINE;
+  });
+
+  const [activeTab, setActiveTab] = useState('home');
+  const [showSettings, setShowSettings] = useState(false);
+  const [confettiActive, setConfettiActive] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  
+  // New Message Form State
+  const [newSender, setNewSender] = useState('');
+  const [newMessageText, setNewMessageText] = useState('');
+  const [newNoteColor, setNewNoteColor] = useState('bg-rose-100 border-rose-300 text-rose-900');
+  
+  // New Milestone Form State
+  const [newMilestoneDate, setNewMilestoneDate] = useState('');
+  const [newMilestoneTitle, setNewMilestoneTitle] = useState('');
+  const [newMilestoneDesc, setNewMilestoneDesc] = useState('');
+  const [newMilestoneIcon, setNewMilestoneIcon] = useState('coffee');
+
+  // Trivia States
+  const [triviaAnswers, setTriviaAnswers] = useState({});
+  const [showTriviaResults, setShowTriviaResults] = useState(false);
+  const [score, setScore] = useState(0);
+
+  // Diploma State
+  const [diplomaTitle, setDiplomaTitle] = useState(DEFAULT_DIPLOMA_TITLE);
+  const [diplomaReason, setDiplomaReason] = useState(DEFAULT_DIPLOMA_REASON);
+  const [toastMessage, setToastMessage] = useState("");
+
+  useEffect(() => {
+    localStorage.setItem('farewell_honoree', JSON.stringify(honoree));
+  }, [honoree]);
+
+  useEffect(() => {
+    localStorage.setItem('farewell_messages', JSON.stringify(messages));
+  }, [messages]);
+
+  useEffect(() => {
+    localStorage.setItem('farewell_timeline', JSON.stringify(timeline));
+  }, [timeline]);
+
+  const triggerConfetti = () => {
+    setConfettiActive(true);
+    setTimeout(() => setConfettiActive(false), 5000);
+  };
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(""), 4000);
+  };
+
+  const handleAddMessage = (e) => {
+    e.preventDefault();
+    if (!newSender.trim() || !newMessageText.trim()) return;
+    const newMsg = {
+      id: Date.now(),
+      sender: newSender,
+      text: newMessageText,
+      color: newNoteColor,
+      date: "Just now"
+    };
+    setMessages([newMsg, ...messages]);
+    setNewSender('');
+    setNewMessageText('');
+    triggerConfetti();
+    showToast("✨ Message successfully posted on the board!");
+  };
+
+  const handleDeleteMessage = (id) => {
+    setMessages(messages.filter(msg => msg.id !== id));
+    showToast("Sticky note removed from the board.");
+  };
+
+  const handleAddTimeline = (e) => {
+    e.preventDefault();
+    if (!newMilestoneDate || !newMilestoneTitle || !newMilestoneDesc) return;
+    const newEvent = {
+      id: Date.now(),
+      date: newMilestoneDate,
+      title: newMilestoneTitle,
+      description: newMilestoneDesc,
+      icon: newMilestoneIcon
+    };
+    setTimeline([newEvent, ...timeline]);
+    setNewMilestoneDate('');
+    setNewMilestoneTitle('');
+    setNewMilestoneDesc('');
+    showToast("🎉 New milestone added to the timeline!");
+  };
+
+  const handleDeleteTimeline = (id) => {
+    setTimeline(timeline.filter(t => t.id !== id));
+    showToast("Timeline milestone deleted.");
+  };
+
+  const handleAnswerTrivia = (questionId, optionIdx) => {
+    setTriviaAnswers({
+      ...triviaAnswers,
+      [questionId]: optionIdx
+    });
+  };
+
+  const checkTriviaScore = () => {
+    let finalScore = 0;
+    DEFAULT_QUESTIONS.forEach(q => {
+      if (triviaAnswers[q.id] === q.correctAnswer) {
+        finalScore += 1;
+      }
+    });
+    setScore(finalScore);
+    setShowTriviaResults(true);
+    triggerConfetti();
+  };
+
+  const resetTrivia = () => {
+    setTriviaAnswers({});
+    setShowTriviaResults(false);
+    setScore(0);
+  };
+
+  const handleResetToDefaults = () => {
+    localStorage.clear();
+    setHonoree(DEFAULT_HONOREE);
+    setMessages(DEFAULT_MESSAGES);
+    setTimeline(DEFAULT_TIMELINE);
+    setDiplomaTitle(DEFAULT_DIPLOMA_TITLE);
+    setDiplomaReason(DEFAULT_DIPLOMA_REASON);
+    setShowResetConfirm(false);
+    showToast("App data reset to defaults!");
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans selection:bg-rose-200">
+      
+      {/* Toast Notification Banner */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 z-50 animate-bounce print:hidden">
+          <Sparkles className="text-yellow-400 w-5 h-5 animate-spin" />
+          <span className="font-medium text-sm">{toastMessage}</span>
+        </div>
+      )}
+
+      {/* Custom Confirmation Modal */}
+      {showResetConfirm && (
+        <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 print:hidden">
+          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-slate-100 animate-fadeIn">
+            <h3 className="text-lg font-bold text-slate-900 mb-2">Reset App Data?</h3>
+            <p className="text-slate-600 text-sm mb-6 leading-relaxed">
+              This action will reset the entire customized dashboard back to its original template defaults. Your current changes will be lost.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button 
+                onClick={() => setShowResetConfirm(false)}
+                className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition"
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={handleResetToDefaults}
+                className="px-4 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm"
+              >
+                Yes, Reset Everything
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Confetti Animation Layer */}
+      {confettiActive && (
+        <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden print:hidden">
+          {[...Array(50)].map((_, i) => {
+            const left = Math.random() * 100;
+            const delay = Math.random() * 3;
+            const duration = 2 + Math.random() * 3;
+            const colors = ['bg-rose-500', 'bg-amber-400', 'bg-emerald-400', 'bg-blue-400', 'bg-purple-500', 'bg-pink-400'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            return (
+              <div 
+                key={i}
+                className={`absolute w-3 h-3 rounded-full opacity-75 ${randomColor} animate-ping`}
+                style={{
+                  left: `${left}%`,
+                  top: `-10px`,
+                  transform: `scale(${0.5 + Math.random()})`,
+                  animation: `fall ${duration}s linear ${delay}s infinite`
+                }}
+              />
+            );
+          })}
+          <style>{`
+            @keyframes fall {
+              0% { transform: translateY(0px) rotate(0deg); opacity: 1; }
+              100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+            }
+          `}</style>
+        </div>
+      )}
+
+      <header className="bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white relative shadow-md print:hidden">
+        <div className="absolute inset-0 bg-black/10 mix-blend-overlay"></div>
+        <div className="max-w-6xl mx-auto px-4 py-8 sm:py-12 relative flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-5 flex-col md:flex-row text-center md:text-left">
+            <div className={`w-24 h-24 ${honoree.avatarBg} rounded-full flex items-center justify-center text-5xl shadow-xl border-4 border-white animate-pulse`}>
+              {honoree.emoji || "👩‍💻"}
+            </div>
+            <div>
+              <div className="flex items-center gap-2 justify-center md:justify-start">
+                <span className="bg-white/20 text-white text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider backdrop-blur-sm">
+                  Official Tribute! 💖
+                </span>
+              </div>
+              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mt-2">
+                Thank you for everything, {honoree.name}!
+              </h1>
+              <p className="text-white/90 text-sm sm:text-base font-medium mt-1">
+                {honoree.role} • {honoree.teamName}
+              </p>
+              <p className="text-white/80 text-xs sm:text-sm italic mt-1">
+                Next Adventure: {honoree.newJob} 🚀
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+            <button 
+              onClick={() => setShowSettings(!showSettings)}
+              className="flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/30 text-white px-5 py-2.5 rounded-xl transition duration-200 font-semibold text-sm backdrop-blur-sm shadow-sm"
+            >
+              <Settings className="w-4 h-4" />
+              {showSettings ? "Hide Customizer" : "Customize App"}
+            </button>
+            <button 
+              onClick={triggerConfetti}
+              className="flex items-center justify-center gap-2 bg-yellow-400 hover:bg-yellow-300 text-slate-900 px-5 py-2.5 rounded-xl transition duration-200 font-bold text-sm shadow-lg hover:shadow-xl hover:scale-105 transform active:scale-95"
+            >
+              <PartyPopper className="w-4 h-4" />
+              Throw Confetti! 🎉
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Settings Customizer Dropdown Panel */}
+      {showSettings && (
+        <section className="bg-white border-b border-slate-200 shadow-inner animate-fadeIn print:hidden">
+          <div className="max-w-4xl mx-auto px-4 py-8">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-2">
+                <Settings className="text-rose-500 w-5 h-5" />
+                <h2 className="text-lg font-bold text-slate-800">Real-Time Customization Panel</h2>
+              </div>
+              <button
+                onClick={() => setShowResetConfirm(true)}
+                className="text-xs text-rose-600 hover:text-rose-800 font-bold bg-rose-50 px-3 py-1.5 rounded-lg border border-rose-100 transition"
+              >
+                Reset to App Defaults
+              </button>
+            </div>
+            <p className="text-sm text-slate-500 mb-6">
+              Update these fields to tailor the app completely to your colleague. All changes apply instantly to the UI and save to local memory.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-2">Colleague's Name</label>
+                <input 
+                  type="text" 
+                  value={honoree.name}
+                  onChange={(e) => setHonoree({...honoree, name: e.target.value})}
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500 text-sm"
+                  placeholder="e.g. Sophia Ramos"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-2">Current Role / Job Title</label>
+                <input 
+                  type="text" 
+                  value={honoree.role}
+                  onChange={(e) => setHonoree({...honoree, role: e.target.value})}
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500 text-sm"
+                  placeholder="e.g. Lead UI/UX Designer"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-2">Team Name</label>
+                <input 
+                  type="text" 
+                  value={honoree.teamName}
+                  onChange={(e) => setHonoree({...honoree, teamName: e.target.value})}
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500 text-sm"
+                  placeholder="e.g. Design & Innovation Team"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-2">Next Destination / Company</label>
+                <input 
+                  type="text" 
+                  value={honoree.newJob}
+                  onChange={(e) => setHonoree({...honoree, newJob: e.target.value})}
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500 text-sm"
+                  placeholder="e.g. Product Director at a Tech Startup"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-2">Favorite Emoji / Avatar Icon</label>
+                <input 
+                  type="text" 
+                  value={honoree.emoji}
+                  onChange={(e) => setHonoree({...honoree, emoji: e.target.value})}
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500 text-sm text-center text-xl"
+                  maxLength={2}
+                  placeholder="✨"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-2">Fun Fact / Daily Catchphrase</label>
+                <input 
+                  type="text" 
+                  value={honoree.funFact}
+                  onChange={(e) => setHonoree({...honoree, funFact: e.target.value})}
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500 text-sm"
+                  placeholder="e.g. Lover of Figma and hazelnut coffee"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-2">Avatar Background Style</label>
+                <div className="flex flex-wrap gap-3">
+                  {[
+                    { bg: "bg-gradient-to-tr from-pink-400 to-rose-500", name: "Romantic Pink" },
+                    { bg: "bg-gradient-to-tr from-amber-400 to-orange-500", name: "Radiant Orange" },
+                    { bg: "bg-gradient-to-tr from-emerald-400 to-teal-500", name: "Emerald Teal" },
+                    { bg: "bg-gradient-to-tr from-sky-400 to-blue-500", name: "Tech Blue" },
+                    { bg: "bg-gradient-to-tr from-purple-400 to-indigo-500", name: "Mystical Violet" },
+                    { bg: "bg-slate-700 to-slate-900", name: "Sleek Dark" }
+                  ].map((color, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setHonoree({...honoree, avatarBg: color.bg})}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition ${honoree.avatarBg === color.bg ? 'border-slate-900 bg-slate-100' : 'border-slate-200 hover:bg-slate-50'}`}
+                    >
+                      <span className={`w-3.5 h-3.5 rounded-full ${color.bg}`} />
+                      {color.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="flex justify-end mt-6">
+              <button 
+                onClick={() => { setShowSettings(false); triggerConfetti(); }}
+                className="bg-rose-600 hover:bg-rose-700 text-white px-6 py-2 rounded-lg text-sm font-bold shadow transition"
+              >
+                Save & Close Panel
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <nav className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm print:hidden">
+        <div className="max-w-6xl mx-auto px-4 overflow-x-auto">
+          <div className="flex space-x-1 sm:space-x-4 py-3 min-w-[500px]">
+            {[
+              { id: 'home', label: 'Home', icon: Heart },
+              { id: 'muro', label: 'Wishes Wall', icon: MessageSquare },
+              { id: 'timeline', label: 'Team Timeline', icon: Calendar },
+              { id: 'trivia', label: 'Fun Trivia', icon: Award },
+              { id: 'diploma', label: 'Honorary Diploma', icon: Gift }
+            ].map(tab => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-150 ${
+                    isActive 
+                      ? 'bg-rose-50 text-rose-600 shadow-sm border border-rose-100' 
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-rose-500 animate-pulse' : 'text-slate-400'}`} />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </nav>
+
+      <main className="flex-grow max-w-6xl w-full mx-auto px-4 py-8">
+        
+        {/* Tab 1: Home View */}
+        {activeTab === 'home' && (
+          <div className="space-y-8 animate-fadeIn print:hidden">
+            <div className="bg-white rounded-2xl border border-slate-100 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row gap-8 items-center justify-between">
+              <div className="space-y-4 max-w-2xl text-center md:text-left">
+                <h2 className="text-2xl sm:text-3xl font-bold text-slate-800 flex items-center gap-2 justify-center md:justify-start">
+                  Let's make this farewell unforgettable! <Sparkles className="text-yellow-500 w-6 h-6" />
+                </h2>
+                <p className="text-slate-600 text-base leading-relaxed">
+                  Our amazing colleague <strong>{honoree.name}</strong> is starting a brand-new chapter in her career. This interactive platform is our collective gift to remind her of the wonderful moments she leaves behind. Explore the tabs to leave a message, review team stories, or test your knowledge of her quirks!
+                </p>
+                <div className="bg-rose-50 border-l-4 border-rose-500 p-4 rounded-r-xl">
+                  <div className="flex gap-2 text-rose-800 font-bold text-sm justify-center md:justify-start">
+                    <HeartHandshake className="w-5 h-5 flex-shrink-0" />
+                    <span>Fun Fact about {honoree.name}:</span>
+                  </div>
+                  <p className="text-rose-700 text-sm mt-1 font-medium">{honoree.funFact}</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 w-full md:w-80">
+                <div className="bg-amber-50 rounded-xl p-4 text-center border border-amber-100 shadow-sm">
+                  <span className="text-3xl block">💌</span>
+                  <span className="text-2xl font-black text-slate-800 block mt-1">{messages.length}</span>
+                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Wishes Posted</span>
+                </div>
+                <div className="bg-sky-50 rounded-xl p-4 text-center border border-sky-100 shadow-sm">
+                  <span className="text-3xl block">⏳</span>
+                  <span className="text-2xl font-black text-slate-800 block mt-1">{timeline.length}</span>
+                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Milestones</span>
+                </div>
+                <div className="bg-emerald-50 rounded-xl p-4 text-center border border-emerald-100 shadow-sm col-span-2">
+                  <span className="text-xl font-bold text-emerald-800 block">Who will miss her?</span>
+                  <span className="text-sm font-semibold text-slate-500 block mt-1">100% of the team! ❤️</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div 
+                onClick={() => setActiveTab('muro')}
+                className="bg-white rounded-xl border border-slate-200/60 p-6 shadow-sm hover:shadow-md hover:border-rose-300 transition duration-300 cursor-pointer group"
+              >
+                <div className="w-12 h-12 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 mb-4 group-hover:scale-110 transition duration-300">
+                  <MessageSquare className="w-6 h-6" />
+                </div>
+                <h3 className="font-bold text-lg text-slate-800 mb-2">Write on the Wall</h3>
+                <p className="text-sm text-slate-500">Post a warm goodbye, an inside joke, or great advice for her new job. Make it colorful!</p>
+              </div>
+
+              <div 
+                onClick={() => setActiveTab('timeline')}
+                className="bg-white rounded-xl border border-slate-200/60 p-6 shadow-sm hover:shadow-md hover:border-amber-300 transition duration-300 cursor-pointer group"
+              >
+                <div className="w-12 h-12 rounded-lg bg-amber-50 flex items-center justify-center text-amber-500 mb-4 group-hover:scale-110 transition duration-300">
+                  <Calendar className="w-6 h-6" />
+                </div>
+                <h3 className="font-bold text-lg text-slate-800 mb-2">Relive Great Memories</h3>
+                <p className="text-sm text-slate-500">Contribute memorable team milestones. From outstanding product launches to funny office moments.</p>
+              </div>
+
+              <div 
+                onClick={() => setActiveTab('diploma')}
+                className="bg-white rounded-xl border border-slate-200/60 p-6 shadow-sm hover:shadow-md hover:border-emerald-300 transition duration-300 cursor-pointer group"
+              >
+                <div className="w-12 h-12 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-500 mb-4 group-hover:scale-110 transition duration-300">
+                  <Award className="w-6 h-6" />
+                </div>
+                <h3 className="font-bold text-lg text-slate-800 mb-2">Generate her Diploma</h3>
+                <p className="text-sm text-slate-500">Edit an official honorary award listing her best virtues. Perfect for a quick printout or sharing online.</p>
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-2xl p-8 shadow-xl text-center relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-rose-500/10 rounded-full blur-3xl"></div>
+              <div className="absolute bottom-0 left-0 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl"></div>
+              <p className="text-xl italic font-medium leading-relaxed max-w-3xl mx-auto">
+                "A great work team isn't defined by the absence of challenges, but by the excellence of the people with whom you face them. Thank you for being a wonderful part of our journey."
+              </p>
+              <div className="flex items-center justify-center gap-2 mt-4 text-rose-400 font-bold text-sm tracking-wider">
+                <span>WITH LOVE, FROM THE ENTIRE TEAM</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 2: Wishes Board (Muro) */}
+        {activeTab === 'muro' && (
+          <div className="space-y-8 animate-fadeIn print:hidden">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              
+              <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm h-fit">
+                <h3 className="font-bold text-lg text-slate-800 flex items-center gap-2 mb-4">
+                  <Plus className="text-rose-500 w-5 h-5" /> Leave a Message
+                </h3>
+                <form onSubmit={handleAddMessage} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Your Name / Nickname</label>
+                    <input 
+                      type="text"
+                      required
+                      value={newSender}
+                      onChange={(e) => setNewSender(e.target.value)}
+                      className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 text-sm"
+                      placeholder="e.g. John from FrontEnd"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Message for {honoree.name}</label>
+                    <textarea 
+                      required
+                      rows={4}
+                      value={newMessageText}
+                      onChange={(e) => setNewMessageText(e.target.value)}
+                      className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 text-sm"
+                      placeholder="Write something heartwarming, funny, or wish her success..."
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Note Color</label>
+                    <div className="grid grid-cols-4 gap-2">
+                      {[
+                        { class: "bg-rose-100 border-rose-300 text-rose-900", label: "Pink" },
+                        { class: "bg-amber-100 border-amber-300 text-amber-900", label: "Yellow" },
+                        { class: "bg-emerald-100 border-emerald-300 text-emerald-900", label: "Green" },
+                        { class: "bg-sky-100 border-sky-300 text-sky-900", label: "Blue" }
+                      ].map((colorObj, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => setNewNoteColor(colorObj.class)}
+                          className={`h-10 rounded-lg border flex items-center justify-center text-xs transition-all ${colorObj.class} ${
+                            newNoteColor === colorObj.class ? 'ring-2 ring-slate-900 scale-105 font-bold shadow-sm' : 'hover:opacity-85'
+                          }`}
+                        >
+                          {colorObj.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl transition duration-200 flex items-center justify-center gap-2 shadow-md hover:shadow-lg mt-2"
+                  >
+                    <Send className="w-4 h-4" />
+                    Publish on Board
+                  </button>
+                </form>
+              </div>
+
+              <div className="lg:col-span-2 space-y-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                      Wishes Board ✨
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      Caring messages left by the team. Post yours now!
+                    </p>
+                  </div>
+                  <span className="bg-slate-100 text-slate-600 text-xs font-bold px-3 py-1 rounded-full border border-slate-200">
+                    {messages.length} notes posted
+                  </span>
+                </div>
+
+                {messages.length === 0 ? (
+                  <div className="bg-slate-100 border-2 border-dashed border-slate-300 rounded-2xl p-12 text-center">
+                    <span className="text-4xl block">📬</span>
+                    <p className="text-slate-600 font-bold mt-2">The wall is currently empty</p>
+                    <p className="text-slate-400 text-sm mt-1">Be the first to write an amazing goodbye card to {honoree.name}.</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {messages.map(msg => (
+                      <div 
+                        key={msg.id}
+                        className={`p-5 rounded-2xl border-2 shadow-sm relative group transition duration-300 hover:shadow-md hover:scale-[1.02] ${msg.color}`}
+                      >
+                        <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <button 
+                            onClick={() => handleDeleteMessage(msg.id)}
+                            className="text-slate-500 hover:text-rose-600 p-1.5 bg-white/85 rounded-full shadow-sm hover:scale-105"
+                            title="Delete message"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                        <p className="text-xs font-semibold opacity-65 tracking-wider mb-2 flex items-center gap-1">
+                          <Smile className="w-3.5 h-3.5" /> Wrote:
+                        </p>
+                        <p className="font-medium text-sm sm:text-base leading-relaxed whitespace-pre-line mb-4">
+                          {msg.text}
+                        </p>
+                        <div className="flex items-center justify-between border-t border-slate-900/10 pt-3 text-xs">
+                          <span className="font-extrabold tracking-wide uppercase">{msg.sender}</span>
+                          <span className="opacity-65 italic">{msg.date}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 3: Timeline View */}
+        {activeTab === 'timeline' && (
+          <div className="space-y-8 animate-fadeIn print:hidden">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              
+              <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm h-fit">
+                <h3 className="font-bold text-lg text-slate-800 flex items-center gap-2 mb-4">
+                  <Plus className="text-amber-500 w-5 h-5" /> Add Team Milestone
+                </h3>
+                <form onSubmit={handleAddTimeline} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">When did it happen?</label>
+                    <input 
+                      type="text"
+                      required
+                      value={newMilestoneDate}
+                      onChange={(e) => setNewMilestoneDate(e.target.value)}
+                      className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 text-sm"
+                      placeholder="e.g. October 2024"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Milestone Title</label>
+                    <input 
+                      type="text"
+                      required
+                      value={newMilestoneTitle}
+                      onChange={(e) => setNewMilestoneTitle(e.target.value)}
+                      className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 text-sm"
+                      placeholder="e.g. Her first tech lead role"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Description / Inside Story</label>
+                    <textarea 
+                      required
+                      rows={3}
+                      value={newMilestoneDesc}
+                      onChange={(e) => setNewMilestoneDesc(e.target.value)}
+                      className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 text-sm"
+                      placeholder="Share what happened, who was there, or the funny joke behind it..."
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Milestone Icon Symbol</label>
+                    <select
+                      value={newMilestoneIcon}
+                      onChange={(e) => setNewMilestoneIcon(e.target.value)}
+                      className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 text-sm bg-white"
+                    >
+                      <option value="coffee">☕ Coffee Break</option>
+                      <option value="award">🏆 Achievement / Launch</option>
+                      <option value="party">🎉 Celebration / Party</option>
+                      <option value="camera">📷 Funny Photo / Meme</option>
+                    </select>
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl transition duration-200 flex items-center justify-center gap-2 shadow-md hover:shadow-lg mt-2"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Save Milestone
+                  </button>
+                </form>
+              </div>
+
+              <div className="lg:col-span-2 space-y-6">
+                <div>
+                  <h2 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                    Our Team Timeline 🗺️
+                  </h2>
+                  <p className="text-sm text-slate-500">
+                    A beautiful visual map of the memories, launches, and laughter we've shared.
+                  </p>
+                </div>
+
+                {timeline.length === 0 ? (
+                  <div className="bg-slate-100 border-2 border-dashed border-slate-300 rounded-2xl p-12 text-center">
+                    <span className="text-4xl block">⏳</span>
+                    <p className="text-slate-600 font-bold mt-2">No milestones on the timeline yet</p>
+                    <p className="text-slate-400 text-sm mt-1">Use the left form to start mapping out your joint team history!</p>
+                  </div>
+                ) : (
+                  <div className="relative border-l-2 border-slate-200 ml-4 pl-8 py-2 space-y-8">
+                    {timeline.map((event) => {
+                      return (
+                        <div key={event.id} className="relative group">
+                          {/* Visual Bullet Icon */}
+                          <div className="absolute -left-[45px] top-1 w-8 h-8 rounded-full bg-white border-2 border-amber-400 flex items-center justify-center shadow-sm">
+                            {event.icon === 'coffee' && <Coffee className="w-4 h-4 text-amber-500" />}
+                            {event.icon === 'award' && <Award className="w-4 h-4 text-amber-500" />}
+                            {event.icon === 'party' && <PartyPopper className="w-4 h-4 text-amber-500" />}
+                            {event.icon === 'camera' && <Camera className="w-4 h-4 text-amber-500" />}
+                          </div>
+
+                          <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm group-hover:shadow-md transition">
+                            <div className="flex justify-between items-start gap-2 mb-2">
+                              <span className="bg-amber-50 text-amber-700 text-xs font-bold px-2.5 py-1 rounded-full border border-amber-100">
+                                {event.date}
+                              </span>
+                              <button 
+                                onClick={() => handleDeleteTimeline(event.id)}
+                                className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 hover:text-rose-600 p-1 rounded-full hover:bg-slate-50"
+                                title="Delete Milestone"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                            <h4 className="font-extrabold text-slate-800 text-lg">{event.title}</h4>
+                            <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{event.description}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 4: Trivia View */}
+        {activeTab === 'trivia' && (
+          <div className="max-w-3xl mx-auto space-y-6 animate-fadeIn print:hidden">
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-500">
+                  <Award className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold text-slate-800">The Ultimate {honoree.name} Trivia Game!</h2>
+                  <p className="text-sm text-slate-500">Let's see who has paid the most attention to her daily quirks!</p>
+                </div>
+              </div>
+
+              {!showTriviaResults ? (
+                <div className="space-y-8 mt-6">
+                  {DEFAULT_QUESTIONS.map((q, idx) => (
+                    <div key={q.id} className="border-b border-slate-100 pb-6 last:border-none last:pb-0">
+                      <h4 className="font-bold text-slate-800 text-base mb-3 flex gap-2">
+                        <span className="text-indigo-500">{idx + 1}.</span> {q.question}
+                      </h4>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {q.options.map((opt, optIdx) => {
+                          const isSelected = triviaAnswers[q.id] === optIdx;
+                          return (
+                            <button
+                              key={optIdx}
+                              type="button"
+                              onClick={() => handleAnswerTrivia(q.id, optIdx)}
+                              className={`text-left p-3 rounded-xl border text-sm transition-all flex items-center justify-between ${
+                                isSelected 
+                                  ? 'border-indigo-500 bg-indigo-50 text-indigo-900 font-bold shadow-sm' 
+                                  : 'border-slate-200 hover:bg-slate-50 text-slate-700'
+                              }`}
+                            >
+                              <span>{opt}</span>
+                              {isSelected && <Check className="w-4.5 h-4.5 text-indigo-500" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+
+                  <div className="pt-4 flex justify-end">
+                    <button
+                      onClick={checkTriviaScore}
+                      disabled={Object.keys(triviaAnswers).length < DEFAULT_QUESTIONS.length}
+                      className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl transition shadow disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Check My Score!
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center py-6 space-y-6">
+                  <div className="text-6xl animate-bounce">🏆</div>
+                  <div>
+                    <h3 className="text-2xl font-black text-slate-800">Your Score: {score} / {DEFAULT_QUESTIONS.length}</h3>
+                    <p className="text-slate-500 text-sm mt-1">
+                      {score === DEFAULT_QUESTIONS.length 
+                        ? `Amazing! You are officially ${honoree.name}'s best friend in the office! 🥇` 
+                        : "Nice try! Read the explanations below to learn more about her habits."}
+                    </p>
+                  </div>
+
+                  <div className="space-y-4 text-left max-w-xl mx-auto pt-4 border-t border-slate-100">
+                    {DEFAULT_QUESTIONS.map((q, idx) => {
+                      const userAnsIdx = triviaAnswers[q.id];
+                      const isCorrect = userAnsIdx === q.correctAnswer;
+                      return (
+                        <div key={q.id} className="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                          <h5 className="font-bold text-slate-800 text-sm">{idx + 1}. {q.question}</h5>
+                          <div className="flex items-center gap-2 mt-2">
+                            <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
+                              {isCorrect ? "Correct" : "Incorrect"}
+                            </span>
+                            <span className="text-xs text-slate-500">
+                              Your answer: <strong>{q.options[userAnsIdx]}</strong>
+                            </span>
+                          </div>
+                          <p className="text-xs text-indigo-700 font-medium mt-2 bg-indigo-50/50 p-2 rounded-lg border border-indigo-100/30">
+                            💡 {q.explanation}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="pt-4 flex justify-center gap-3">
+                    <button
+                      onClick={resetTrivia}
+                      className="flex items-center gap-2 border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold px-5 py-2 rounded-xl transition"
+                    >
+                      <RotateCcw className="w-4 h-4" /> Try Again
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Tab 5: Diploma Customizer & Printable certificate */}
+        {activeTab === 'diploma' && (
+          <div className="space-y-8 animate-fadeIn">
+            
+            {/* Quick customization input controls (hidden in prints) */}
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm max-w-3xl mx-auto space-y-4 print:hidden">
+              <div className="flex items-center gap-2 mb-2">
+                <Gift className="text-rose-500 w-5 h-5 animate-pulse" />
+                <h3 className="font-extrabold text-slate-800">Customize Her Certificate</h3>
+              </div>
+              <p className="text-slate-500 text-sm">
+                Change the text inside the inputs below, then print the page or take a screenshot to save a high-quality keepsake.
+              </p>
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Award / Diploma Title</label>
+                  <input 
+                    type="text"
+                    value={diplomaTitle}
+                    onChange={(e) => setDiplomaTitle(e.target.value)}
+                    className="w-full px-4 py-2 border border-slate-300 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-rose-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase mb-1">The Reason / Dedication</label>
+                  <textarea 
+                    rows={3}
+                    value={diplomaReason}
+                    onChange={(e) => setDiplomaReason(e.target.value)}
+                    className="w-full px-4 py-2 border border-slate-300 rounded-lg text-sm leading-relaxed focus:ring-2 focus:ring-rose-500"
+                  />
+                </div>
+                <div className="flex justify-end pt-2">
+                  <button
+                    onClick={handlePrint}
+                    className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl transition shadow hover:shadow-md"
+                  >
+                    <Printer className="w-4.5 h-4.5" />
+                    Print / Save PDF 🖨
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Printable Frame Area */}
+            <div className="max-w-4xl mx-auto bg-amber-50/40 border-8 border-double border-amber-600/45 rounded-3xl p-8 sm:p-14 shadow-xl text-center relative overflow-hidden bg-white my-8 print:my-0 print:shadow-none print:border-amber-600">
+              {/* Artistic corners */}
+              <div className="absolute top-4 left-4 w-12 h-12 border-t-4 border-l-4 border-amber-600/50"></div>
+              <div className="absolute top-4 right-4 w-12 h-12 border-t-4 border-r-4 border-amber-600/50"></div>
+              <div className="absolute bottom-4 left-4 w-12 h-12 border-b-4 border-l-4 border-amber-600/50"></div>
+              <div className="absolute bottom-4 right-4 w-12 h-12 border-b-4 border-r-4 border-amber-600/50"></div>
+
+              <div className="max-w-2xl mx-auto space-y-8">
+                <div className="space-y-2">
+                  <span className="text-amber-600 font-bold text-xs tracking-widest uppercase block">Official Team Honor</span>
+                  <h1 className="text-2xl sm:text-4xl font-serif font-extrabold text-amber-900 leading-snug">
+                    {diplomaTitle}
+                  </h1>
+                </div>
+
+                <div className="w-24 h-0.5 bg-gradient-to-r from-transparent via-amber-600 to-transparent mx-auto"></div>
+
+                <div className="space-y-4">
+                  <p className="text-xs italic text-slate-500 tracking-wide uppercase">Proudly Presented To</p>
+                  <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-950 font-serif">
+                    {honoree.name}
+                  </h2>
+                  <p className="text-sm font-bold text-amber-800/95 tracking-wide">
+                    {honoree.role} — {honoree.teamName}
+                  </p>
+                </div>
+
+                <p className="text-slate-700 text-sm sm:text-base leading-relaxed font-serif max-w-xl mx-auto italic">
+                  "{diplomaReason}"
+                </p>
+
+                <div className="pt-6 grid grid-cols-2 gap-8 text-center max-w-md mx-auto text-xs text-slate-500">
+                  <div className="space-y-2">
+                    <div className="border-b border-slate-300 pb-2 font-bold text-slate-800 italic">
+                      All Your Colleagues
+                    </div>
+                    <span>Signed by the Team</span>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="border-b border-slate-300 pb-2 font-bold text-slate-800">
+                      {new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
+                    </div>
+                    <span>Date Issued</span>
+                  </div>
+                </div>
+
+                <div className="pt-4 flex justify-center text-4xl">
+                  🎖️
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      <footer className="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 print:hidden">
+        <p className="font-medium">Created with ❤️ by the {honoree.teamName}</p>
+        <p className="mt-1 text-slate-400">Hasta pronto, {honoree.name}! We will miss you terribly!</p>
+      </footer>
+    </div>
+  );
+}
